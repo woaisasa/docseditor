@@ -1,0 +1,30 @@
+<script src="/js/highlight.js"></script> 
+<script>
+let codeinput=document.getElementsByClassName("codeinput")
+for (let i=0;i<codeinput.length;i++){
+        e=codeinput[i]
+        const pre = document.createElement("pre")
+        const code = document.createElement("code")
+        code.className = "language-" + e.dataset.codetype
+        pre.appendChild(code)
+        code.innerText = e.innerText
+        e.parentNode.insertBefore(pre, e)
+        e.parentNode.removeChild(e)
+    
+}
+    hljs.highlightAll();
+    document.querySelectorAll('pre code').forEach((block) => {
+            const pre = block.parentNode;
+            const btn = document.createElement('button');
+            btn.textContent = '复制';
+            btn.style.cssText = 'position:absolute;top:8px;right:8px;padding:4px 12px;border:none;border-radius:4px;background:#eee;cursor:pointer;';
+            pre.style.position = 'relative';
+            pre.appendChild(btn);
+            btn.onclick = () => {
+                navigator.clipboard.writeText(block.textContent);
+                btn.textContent = '已复制!';
+                setTimeout(() => btn.textContent = '复制', 2000);
+            };
+        });
+</script>
+</html>

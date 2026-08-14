@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SaSa讲知识文档编辑器</title>
+    <style>
+        /* ---------- 全局重置 & 字体 ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f2efe9;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 24px;
+            margin: 0;
+        }
+
+        /* ---------- 主卡片 — 小窗口友好 (max-width: 640px) ---------- */
+        .app {
+            /* max-width: 640px; */
+            width: 80%;
+            background: #ffffff;
+            border-radius: 32px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.03);
+            padding: 32px 28px 36px;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(0, 0, 0, 0.02);
+        }
+
+        /* ---------- 顶部标题 ---------- */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #f0ede8;
+        }
+
+        .app-title {
+            font-size: 26px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            color: #1e1b18;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .app-title::before {
+            content: '✍️';
+            font-size: 28px;
+            line-height: 1;
+        }
+
+        .app-badge {
+            font-size: 12px;
+            font-weight: 500;
+            color: #8f8a84;
+            background: #f2efe9;
+            padding: 4px 14px;
+            border-radius: 40px;
+            letter-spacing: 0.2px;
+            user-select: none;
+        }
+
+        /* ---------- 列表统计 (轻量提示) ---------- */
+        .list-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .list-stats span {
+            font-size: 13px;
+            font-weight: 450;
+            color: #8f8a84;
+            letter-spacing: 0.2px;
+        }
+
+        .list-stats .count {
+            background: #f2efe9;
+            padding: 2px 12px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #5a5550;
+        }
+
+        /* ---------- 小说列表 ---------- */
+        .novel-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        /* ---------- 单个小说条目 ---------- */
+        .novel-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px 14px 20px;
+            background: #faf9f7;
+            border-radius: 18px;
+            transition: background 0.15s ease, transform 0.1s ease;
+            border: 1px solid transparent;
+            cursor: default;
+        }
+
+        .novel-item:hover {
+            background: #f5f3ef;
+            border-color: #e8e3dc;
+        }
+
+        /* 左侧：小说信息 */
+        .novel-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* 小书本图标 (装饰) */
+        .novel-icon {
+            flex-shrink: 0;
+            width: 34px;
+            height: 34px;
+            background: #eae6e0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #5a5550;
+            transition: background 0.2s;
+        }
+
+        .novel-item:hover .novel-icon {
+            background: #ddd8d0;
+        }
+
+        .novel-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .novel-name {
+            font-size: 16px;
+            font-weight: 520;
+            color: #1e1b18;
+            letter-spacing: -0.2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .novel-meta {
+            font-size: 12px;
+            color: #9a958f;
+            margin-top: 2px;
+            letter-spacing: 0.1px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .novel-meta .dot {
+            display: inline-block;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: #cbc6be;
+        }
+
+        /* ---------- 删除按钮 (无事件绑定) ---------- */
+        .btn-delete {
+            flex-shrink: 0;
+            width: 34px;
+            height: 34px;
+            border: none;
+            background: transparent;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #b5aea5;
+            cursor: default;
+            transition: background 0.15s ease, color 0.15s ease;
+            margin-left: 8px;
+            padding: 0;
+            line-height: 1;
+            /* 明确不绑定任何事件 */
+            pointer-events: none;
+            /* 完全禁用鼠标交互，符合「不绑定任何事件」的要求 */
+        }
+
+        /* 视觉上 hover 时稍微变化，但依然无事件 */
+        .novel-item:hover .btn-delete {
+            color: #c0392b;
+            background: rgba(192, 57, 43, 0.06);
+        }
+
+        /* 删除按钮的 × 符号 */
+        .btn-delete svg {
+            display: block;
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* ---------- 底部占位 & 提示 ---------- */
+        .app-footer {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 2px solid #f0ede8;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .app-footer .hint {
+            font-size: 12px;
+            color: #b5aea5;
+            letter-spacing: 0.2px;
+            user-select: none;
+        }
+
+        .app-footer .hint span {
+            background: #f2efe9;
+            padding: 2px 10px;
+            border-radius: 30px;
+            margin-left: 6px;
+            font-weight: 450;
+        }
+
+        /* ---------- 响应式微调 ---------- */
+        @media (max-width: 480px) {
+            .app {
+                padding: 24px 16px 28px;
+                border-radius: 24px;
+            }
+
+            .app-title {
+                font-size: 22px;
+            }
+
+            .novel-item {
+                padding: 12px 14px 12px 16px;
+            }
+
+            .novel-name {
+                font-size: 15px;
+            }
+
+            .btn-delete {
+                width: 30px;
+                height: 30px;
+                font-size: 16px;
+            }
+        }
+
+        /* ---------- 平滑滚动 & 选择优化 ---------- */
+        ::selection {
+            background: #e8e3dc;
+            color: #1e1b18;
+        }
+
+        /* 小窗口滚动条 (美观) */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d5cfc7;
+            border-radius: 20px;
+        }
+
+        /* 额外：空状态占位 (目前不启用，但保留) */
+        .novel-list-empty {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- 头部：标题 + 小徽章 -->
+        <header class="app-header">
+            <h1 class="app-title">我的工程</h1>
+            <span class="app-badge" id="djxjgc">点击新建工程</span>
+        </header>
+
+        <!-- 统计信息 (轻量) -->
+        <div class="list-stats">
+            <span>📖 文档列表</span>
+        </div>
+
+        <!-- 小说列表容器 -->
+        <ul class="novel-list" id="novelList">
+            <!-- 默认小说条目 (JS 可后续修改/添加) -->
+            <li class="novel-item">
+                <div class="novel-info">
+                    <div class="novel-icon">📘</div>
+                    <div class="novel-details">
+                        <div class="novel-name" id="novelName-1">exampledocs</div>
+                        
+                    </div>
+                </div>
+                <!-- 删除按钮 — 不绑定任何事件 (pointer-events: none) -->
+                <!-- <button class="btn-delete" aria-label="删除小说" tabindex="-1">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M18 6L6 18M6 6L18 18" />
+                    </svg>
+                </button> -->
+            </li>
+
+            <!-- 可以再预置一部示例 (但按需求只留一部，这里注释掉)
+            <li class="novel-item" data-id="novel-2"> ... </li>
+            -->
+        </ul>
+
+        <!-- 底部提示 (仅展示) -->
+    
+
+    </div>
+
+    <script>
+        function waitpywebview() {
+                return new Promise((resolve) => {
+                    function check() {
+                        try {
+                            pywebview
+                            resolve()
+                            return
+                        } catch (e) {
+                            setTimeout(check, 300)
+                        }
+                    }
+                    check()
+                })
+            }
+        const xhr=new XMLHttpRequest()
+        const novellist=document.getElementById("novelList")
+        const novel=novellist.children[0]
+        novellist.removeChild(novel)
+        let docs;
+        
+        xhr.onload=()=>{
+            docs=JSON.parse(xhr.response)
+            for (let i=0;i<docs.docs.length;i++){
+                let thenovel=novel.cloneNode(true)
+                thenovel.children[0].children[1].children[0].innerText=docs.docs[i]
+                // thenovel.children[1].addEventListener("click",(e)=>{
+                //     e.stopPropagation()
+                // })
+                thenovel.addEventListener("click",async (e)=>{
+                    await waitpywebview()
+                    pywebview.api.windowopen("SaSa讲知识文档编辑器-"+docs.docs[i],"http://127.0.0.1:46785/edit?name="+encodeURIComponent(docs.docs[i]),true)
+                })
+                novellist.appendChild(thenovel)
+            }
+        }
+        xhr.open("GET", "/getdocs")
+        xhr.send()
+        document.getElementById("djxjgc").onclick=()=>{
+            enname=prompt("请输入你的工程名称，允许中文但不得包含特殊字符")
+            if (enname.includes("/") | enname.includes("\\") | enname.includes("<") | enname.includes(">") | enname.includes("|") | enname.includes('"') | enname.includes("?") | enname.includes(":") | enname.includes("*")) {
+                alert('不得包含/\\:*?"<>|等字符')
+                return undefined;
+            }
+            if(docs.docs.indexOf(enname)!=-1){
+                alert("名称不能重复")
+                return undefined;
+            }
+            let xhr2=new XMLHttpRequest()
+            xhr2.open("GET","/creatework?name="+encodeURIComponent(enname))
+            xhr2.send()
+            let thenovel = novel.cloneNode(true)
+            thenovel.children[0].children[1].children[0].innerText = enname
+            // thenovel.children[1].addEventListener("click",(e)=>{
+            //     e.stopPropagation()
+            // })
+            thenovel.addEventListener("click", async (e) => {
+                await waitpywebview()
+                pywebview.api.windowopen("SaSa讲知识文档编辑器-" + enname, "http://127.0.0.1:46785/edit?name=" + encodeURIComponent(enname), true)
+            })
+            novellist.appendChild(thenovel)
+        }
+
+    </script>
+
+</body>
+</html>

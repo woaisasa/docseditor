@@ -1,0 +1,116 @@
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="/js/default.css">
+<style>
+     #page p {
+            margin: 0 0 0.5em 0;
+            min-height: 1.5em;
+        }
+
+        #page p:last-child {
+            margin-bottom: 0;
+        }
+
+        #page br {
+            display: block;
+            content: "";
+            margin: 0;
+        }
+
+        #page a {
+            color: #2563eb;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        #page a:hover {
+            color: #1d4ed8;
+        }
+
+        #page ::selection {
+            background: #bfdbfe;
+            color: #1e293b;
+        }
+
+        /* 文本框区域 */
+        .text-box {
+            padding: 12px 16px;
+            margin: 8px 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background-color: #ffffff;
+            min-height: 40px;
+        }
+
+        /* 代码输入框 */
+        .codeinput {
+            background-color: #2d2d2d;
+            color: #f5f5f5;
+            font-family: 'Courier New', Consolas, monospace;
+            padding: 12px 16px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: 1px solid #444;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            min-height: 40px;
+        }
+
+        .codeinput * {
+            color: #f5f5f5;
+        }
+
+        /* 表格 */
+        .editor-table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 8px 0;
+        }
+
+        .editor-table td,
+        .editor-table th {
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            text-align: left;
+            min-width: 40px;
+        }
+
+        .editor-table th {
+            background: #f1f5f9;
+            font-weight: 600;
+        }
+
+        /* iframe 容器 */
+        .iframe-wrapper {
+            width: 100%;
+            overflow: auto;
+            margin: 8px 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            background: #f8fafc;
+            position: relative;
+            max-height: 500px;
+        }
+
+        .iframe-wrapper iframe {
+            width: 100%;
+            height: 400px;
+            border: none;
+            display: block;
+        }
+
+        /* 图片 */
+        #page img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            margin: 4px 0;
+        }
+
+        .yourdocs:hover {
+            background-color: #efefef;
+        }
+</style>
+</head>
+<body>

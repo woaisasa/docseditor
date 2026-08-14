@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+        <style>
+            /* 移动端适配层 - 完全不改动原有样式 */
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            body {
+                overflow: hidden;
+                font-family: 'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+                background: #fff;
+                height: 100vh;
+                width: 100vw;
+                position: relative;
+            }
+            /* 汉堡按钮 */
+            .menu-toggle {
+                position: fixed;
+                top: 12px;
+                left: 12px;
+                z-index: 99999;
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+                width: 44px;
+                height: 44px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                cursor: pointer;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+                transition: background 0.2s;
+                padding: 0;
+            }
+            .menu-toggle:hover {
+                background: #f1f5f9;
+            }
+            .menu-toggle span {
+                display: block;
+                width: 24px;
+                height: 2.5px;
+                background: #1e293b;
+                margin: 3px 0;
+                border-radius: 2px;
+                transition: 0.2s;
+            }
+            /* 侧栏 - 滑动 */
+            .sidebar-wrap {
+                position: fixed;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                width: 82%;
+                max-width: 300px;
+                background: #fff;
+                border-right: 1px solid #e2e8f0;
+                overflow: hidden;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                z-index: 99998;
+                box-shadow: 2px 0 12px rgba(0,0,0,0.08);
+            }
+            .sidebar-wrap.open {
+                transform: translateX(0);
+            }
+            .sidebar-wrap > div {
+                width: 100%;
+                height: 100%;
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+            /* 遮罩 */
+            .overlay {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.3);
+                z-index: 99997;
+                display: none;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+            .overlay.show {
+                display: block;
+                opacity: 1;
+            }
+            /* 原有内容容器 - 完全保留原有布局 */
+            #originalContent {
+                position: fixed;
+                left: 0;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                overflow: hidden;
+                background: #fff;
+                z-index: 1;
+            }
+            /* 原有样式完全保留，不加任何额外样式干扰 */
+            @media (max-width: 640px) {
+                .menu-toggle {
+                    width: 44px;
+                    height: 44px;
+                    top: 10px;
+                    left: 10px;
+                }
+                .sidebar-wrap {
+                    width: 85%;
+                    max-width: 280px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- 遮罩 -->
+        <div class="overlay" id="menuOverlay"></div>
+
+        <!-- 汉堡菜单按钮 -->
+        <div class="menu-toggle" id="menuToggle" role="button" aria-label="切换目录">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <!-- 侧栏 - 完全承载原有目录 -->
+        <div class="sidebar-wrap" id="sidebarWrap">
+            <div id="sidebarContent"></div>
+        </div>
+
+        <!-- 原有内容 - 原封不动 -->
+        <div id="originalContent">
+            <!-- 以下是您原有的完整代码，未做任何修改 -->
+            <div style="position:fixed;left:0px;top:0px;bottom:0px;right:80%;overflow-y: auto;overflow-x: hidden;border-right:1px solid #e2e8f0;display: flex;flex-direction:column;">
+                <div style="flex: 1;overflow-y: auto;overflow-x: hidden;" id="menulist">
+                    <div id="contentslist" style="margin-top: 50px;">
+                        <div style="width: 96%;height: 40px;margin: 2%;border-radius: 5px;display: flex;align-items: center;justify-content: space-between;" class="yourdocs">
+                            <div style="pointer-events: none;">目录</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="position:fixed;right:0;top:0;bottom:0;left:0%;overflow:hidden;font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#fff;z-index:1000;display:flex;flex-direction:column;">
+                <iframe style="border: none;height: 100%;width: 100%;" id="ifr"></iframe>
+            </div>
+            <script src="./contents.js"></script>
+            <script>
+                // 您的原有脚本，一个字都没改
+                const contentsdom = document.getElementById("contentslist")
+                const contentselement = document.getElementById("contentslist").children[0]
+                contentsdom.removeChild(contentselement)
+                let depth=0
+                for (let i = 0; i < contents.contents.length; i++) {
+                        let thisnode = contentselement.cloneNode(true)
+                        thisnode.children[0].innerText = contents.contents[i].name
+                        thisnode.dataset.enname = contents.contents[i].enname
+                        thisnode.dataset.depth = depth
+                        contentsdom.appendChild(thisnode)
+                        thisnode.visiturl=contents.contents[i].url
+                        thisnode.contentsraw = contents.contents[i]
+                        depthset(contents.contents[i], thisnode)
+                        thisnode.addEventListener("click", (e) => {
+                            if(e.target.visiturl===null){
+                            }else if(e.target.visiturl.slice(0,7)=="uuid://"){
+                                document.getElementById("ifr").src = "/page/" +thisnode.dataset.enname+ "/index.html"
+                            } else {
+                                document.getElementById("ifr").src = e.target.visiturl
+                            }
+                        })
+                    }
+                function depthset(object, thisnod) {
+                        depth += 1
+                        for (let i = 0; i < object.contents.length; i++) {
+                            let thisnode = contentselement.cloneNode(true)
+                            thisnode.children[0].innerText = object.contents[i].name
+                            thisnode.dataset.enname = object.contentsen[i]
+                            thisnode.dataset.depth = depth
+                            thisnode.style.marginLeft = "calc(2% + " + (8 * depth) + "px)"
+                            thisnode.style.width = "calc(96% - " + (8 * depth) + "px)"
+                            contentsdom.appendChild(thisnode)
+                            thisnode.parentsnode = thisnod
+                            thisnode.visiturl = object.contents[i].url
+
+                            thisnode.contentsraw = object.contents[i]
+                            depthset(object.contents[i], thisnode)
+
+                            thisnode.addEventListener("click", (e) => {
+                                if (e.target.visiturl === null) {
+                                } else {
+                                    if(e.target.visiturl.slice(0,7)=="uuid://"){
+                                        let ennamelist = []
+                                        iobject = e.target
+                                        while (true) {
+                                            ennamelist.push(iobject.dataset.enname)
+                                            if (!iobject.parentsnode) {
+                                                break;
+                                            }
+                                            iobject = iobject.parentsnode
+                                        }
+                                        ennamelist.reverse()
+                                        document.getElementById("ifr").src = "/page/" + ennamelist.join("/") + "/index.html"
+                                    }else{
+                                         document.getElementById("ifr").src = e.target.visiturl
+                                    }
+                                   
+
+                                }
+
+                            })
+                        }
+                        depth -= 1
+                    }
+            </script>
+        </div>
+
+        <script>
+            // 仅用于移动端适配的独立脚本 - 不触碰原有任何代码
+            (function() {
+                // 获取原有侧栏内容，移动到新的侧栏容器中
+                const originalSidebar = document.querySelector('#originalContent > div:first-child');
+                const sidebarContent = document.getElementById('sidebarContent');
+                if (originalSidebar && sidebarContent) {
+                    // 将原有侧栏内容移动到新侧栏
+                    sidebarContent.appendChild(originalSidebar);
+                    // 修正样式：原有侧栏是fixed，在新容器中改为relative
+                    originalSidebar.style.position = 'relative';
+                    originalSidebar.style.right = 'auto';
+                    originalSidebar.style.left = 'auto';
+                    originalSidebar.style.top = 'auto';
+                    originalSidebar.style.bottom = 'auto';
+                    originalSidebar.style.width = '100%';
+                    originalSidebar.style.height = '100%';
+                    originalSidebar.style.borderRight = 'none';
+                    originalSidebar.style.display = 'flex';
+                    originalSidebar.style.flexDirection = 'column';
+                }
+
+                // 调整主内容区域：去掉原有的left:20%，让它占满
+                const mainContent = document.querySelector('#originalContent > div:last-child');
+                if (mainContent) {
+                    mainContent.style.left = '0';
+                    mainContent.style.zIndex = '1';
+                }
+
+                // 菜单控制
+                const sidebarWrap = document.getElementById('sidebarWrap');
+                const overlay = document.getElementById('menuOverlay');
+                const toggleBtn = document.getElementById('menuToggle');
+
+                function openMenu() {
+                    sidebarWrap.classList.add('open');
+                    overlay.classList.add('show');
+                    document.body.style.overflow = 'hidden';
+                }
+
+                function closeMenu() {
+                    sidebarWrap.classList.remove('open');
+                    overlay.classList.remove('show');
+                    document.body.style.overflow = '';
+                }
+
+                function toggleMenu() {
+                    if (sidebarWrap.classList.contains('open')) {
+                        closeMenu();
+                    } else {
+                        openMenu();
+                    }
+                }
+
+                toggleBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    toggleMenu();
+                });
+
+                overlay.addEventListener('click', function() {
+                    closeMenu();
+                });
+
+                sidebarWrap.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                });
+
+                // 点击目录项后自动关闭菜单（利用事件委托监听原有点击）
+                // 由于原有点击事件已绑定，我们只需在点击后关闭菜单
+                // 使用 MutationObserver 或直接监听 contentslist 的点击
+                const contentsList = document.getElementById('contentslist');
+                if (contentsList) {
+                    contentsList.addEventListener('click', function(e) {
+                        // 延迟关闭，让原有点击事件先执行
+                        setTimeout(function() {
+                            if (window.innerWidth <= 768) {
+                                closeMenu();
+                            }
+                        }, 150);
+                    });
+                }
+
+                // 窗口resize宽屏自动关闭
+                window.addEventListener('resize', function() {
+                    if (window.innerWidth > 768 && sidebarWrap.classList.contains('open')) {
+                        closeMenu();
+                    }
+                });
+
+            })();
+        </script>
+    </body>
+</html>

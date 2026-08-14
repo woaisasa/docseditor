@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>SaSa讲知识文档编辑器</title>
+    <style>
+        /* 工具栏按钮 */
+        .tb-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 24px;
+            padding: 0 5px;
+            border: 1px solid transparent;
+            border-radius: 3px;
+            background: transparent;
+            color: #334155;
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.12s, border-color 0.12s;
+            white-space: nowrap;
+            user-select: none;
+            min-width: 24px;
+            pointer-events: all;
+        }
+
+        .tb-btn:hover {
+            background: #e9edf4;
+            border-color: #cbd5e1;
+        }
+
+        .tb-btn:active {
+            background: #dce1e9;
+            transform: scale(0.94);
+        }
+
+        .tb-btn.active {
+            background: #dbeafe;
+            border-color: #93b4e8;
+            color: #1d4ed8;
+            box-shadow: inset 0 0 0 1px #93b4e8;
+        }
+
+        /* 颜色选择器 */
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 1px;
+        }
+
+        input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 2px;
+        }
+
+        input[type="color"]::-moz-color-swatch {
+            border: none;
+            border-radius: 2px;
+        }
+
+        /* 数字输入框 */
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* 滚动条 */
+        #page::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #page::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        #page::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        #page::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* 编辑区域段落 */
+        #page p {
+            margin: 0 0 0.5em 0;
+            min-height: 1.5em;
+        }
+
+        #page p:last-child {
+            margin-bottom: 0;
+        }
+
+        #page br {
+            display: block;
+            content: "";
+            margin: 0;
+        }
+
+        #page a {
+            color: #2563eb;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        #page a:hover {
+            color: #1d4ed8;
+        }
+
+        #page ::selection {
+            background: #bfdbfe;
+            color: #1e293b;
+        }
+
+        /* 文本框区域 */
+        .text-box {
+            padding: 12px 16px;
+            margin: 8px 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background-color: #ffffff;
+            min-height: 40px;
+        }
+
+        /* 代码输入框 */
+        .codeinput {
+            background-color: #2d2d2d;
+            color: #f5f5f5;
+            font-family: 'Courier New', Consolas, monospace;
+            padding: 12px 16px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: 1px solid #444;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            min-height: 40px;
+        }
+
+        .codeinput * {
+            color: #f5f5f5;
+        }
+
+        /* 表格 */
+        .editor-table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 8px 0;
+        }
+
+        .editor-table td,
+        .editor-table th {
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            text-align: left;
+            min-width: 40px;
+        }
+
+        .editor-table th {
+            background: #f1f5f9;
+            font-weight: 600;
+        }
+
+        /* iframe 容器 */
+        .iframe-wrapper {
+            width: 100%;
+            overflow: auto;
+            margin: 8px 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            background: #f8fafc;
+            position: relative;
+            max-height: 500px;
+        }
+
+        .iframe-wrapper iframe {
+            width: 100%;
+            height: 400px;
+            border: none;
+            display: block;
+        }
+
+        /* 图片 */
+        #page img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            margin: 4px 0;
+        }
+
+        .yourdocs:hover {
+            background-color: #efefef;
+        }
+    </style>
+</head>
+
+<body>
+
+    <dialog id="d"
+        style="position:fixed;top:20px;background:#1e293b;color:#fff;padding:12px 28px;border-radius:40px;border:none;box-shadow:0 8px 30px rgba(0,0,0,0.3);font-size:16px;transition:0.3s;pointer-events:none;z-index:9999;text-align:center;">
+    </dialog>
+    <div
+        style="position:fixed;left:0px;top:0px;bottom:0px;right:80%;overflow-y: auto;overflow-x: hidden;border-right:1px solid #e2e8f0;display: flex;flex-direction:column;">
+        <div id="tab"
+            style="flex-shrink: 0;background: #f8fafc;color:gray;border-bottom: 1px solid #e2e8f0;padding: 4px 10px;user-select: none;min-height: 52px;display: flex;flex-wrap: wrap;align-items: center;gap: 3px 4px;justify-content: space-evenly;font-size: 20px;">
+            <div id="documentadmin">文档</div>
+            <div id="pageadmin">目录</div>
+        </div>
+        <div style="flex: 1;overflow-y: auto;overflow-x: hidden;" id="menulist">
+            <div id="articlelist">
+                <div style="width: 96%;height: 40px;margin: 2%;border-radius: 5px;display: flex;align-items: center;justify-content: space-between;"
+                    class="yourdocs">
+                    <div style="pointer-events: none;">文章列表</div>
+                    <div style="pointer-events: none;">
+                        <button class="tb-btn">✏️</button>
+                        <button class="tb-btn">🗑️</button>
+                    </div>
+                </div>
+            </div>
+            <div id="contentslist">
+                <div style="width: 96%;height: 40px;margin: 2%;border-radius: 5px;display: flex;align-items: center;justify-content: space-between;"
+                    class="yourdocs">
+                    <div style="pointer-events: none;">目录</div>
+                    <div style="pointer-events: none;">
+                        
+                        <button class="tb-btn">🪝</button>
+                        <button class="tb-btn">🔗</button>
+                        <button class="tb-btn">📄</button>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div id="buttonclass"
+            style="height: 60px;border-top: 1px solid #e2e8f0;display: flex;justify-content: space-evenly;align-items: center;">
+            <button class="tb-btn" style="font-size:20px;height: 36px;" id="addcontents">➕</button>
+            <button class="tb-btn" style="font-size:20px;height: 36px;" id="rechangedata">✏️</button>
+            <button class="tb-btn" style="font-size:20px;height: 36px;" id="cleararticle">🗑️</button>
+            <button class="tb-btn" style="font-size:20px;height: 36px;" id="output">📤</button>
+        </div>
+    </div>
+    <div
+        style="position:fixed;right:0;top:0;bottom:0;left:20%;overflow:hidden;font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#fff;z-index:1000;display:flex;flex-direction:column;">
+        <!-- 工具栏 -->
+        <div
+            style="flex-shrink:0;background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:4px 10px;user-select:none;min-height:52px;display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;">
+            <!-- 文本格式 -->
+            <div
+                style="display:flex;gap:2px;padding-right:6px;border-right:1px solid #dde3ea;margin-right:4px;flex-wrap:wrap;">
+                <button class="tb-btn" data-cmd="bold" title="加粗" style="font-weight:700;min-width:26px;">B</button>
+                <button class="tb-btn" data-cmd="italic" title="斜体" style="font-style:italic;min-width:26px;">I</button>
+                <button class="tb-btn" data-cmd="strikeThrough" title="删除线"
+                    style="text-decoration:line-through;min-width:26px;">S</button>
+                <button class="tb-btn" data-cmd="underline" title="下划线"
+                    style="text-decoration:underline;min-width:26px;">U</button>
+                <button class="tb-btn" data-cmd="subscript" title="下标" style="min-width:26px;">X₂</button>
+                <button class="tb-btn" data-cmd="superscript" title="上标" style="min-width:26px;">X²</button>
+                <button class="tb-btn" id="insertHr" title="插入分割线" style="min-width:34px;font-size:14px;">━</button>
+            </div>
+
+            <!-- 颜色 -->
+            <div
+                style="display:flex;gap:2px;padding-right:6px;border-right:1px solid #dde3ea;margin-right:4px;align-items:center;flex-wrap:wrap;">
+                <input type="color" id="foreColor" value="#e74c3c" title="字体颜色"
+                    style="width:22px;height:22px;padding:0;border:1px solid #cbd5e1;border-radius:3px;cursor:pointer;background:none;">
+                <input type="color" id="backColor" value="#f1c40f" title="背景颜色"
+                    style="width:22px;height:22px;padding:0;border:1px solid #cbd5e1;border-radius:3px;cursor:pointer;background:none;">
+                <button class="tb-btn" id="clearColor" title="清除颜色"
+                    style="min-width:28px;font-size:11px;color:#d97706;">◐</button>
+            </div>
+
+            <!-- 字体大小 & 标题 -->
+            <div
+                style="display:flex;gap:2px;padding-right:6px;border-right:1px solid #dde3ea;margin-right:4px;align-items:center;flex-wrap:wrap;">
+                <select id="fontSizeSelect"
+                    style="height:24px;padding:0 4px;border:1px solid #cbd5e1;border-radius:3px;font-size:12px;background:#fff;color:#1e293b;outline:none;cursor:pointer;font-family:inherit;">
+                    <option value="12">12px</option>
+                    <option value="14" selected>14px</option>
+                    <option value="16">16px</option>
+                    <option value="18">18px</option>
+                    <option value="20">20px</option>
+                    <option value="24">24px</option>
+                    <option value="28">28px</option>
+                    <option value="32">32px</option>
+                    <option value="36">36px</option>
+                    <option value="48">48px</option>
+                    <option value="72">72px</option>
+                </select>
+                <select id="headingSelect"
+                    style="height:24px;padding:0 4px;border:1px solid #cbd5e1;border-radius:3px;font-size:12px;background:#fff;color:#1e293b;outline:none;cursor:pointer;font-family:inherit;">
+                    <option value="p">正文</option>
+                    <option value="h1">标题1</option>
+                    <option value="h2">标题2</option>
+                    <option value="h3">标题3</option>
+                    <option value="h4">标题4</option>
+                    <option value="h5">标题5</option>
+                    <option value="h6">标题6</option>
+                </select>
+            </div>
+
+            <!-- 对齐 -->
+            <div
+                style="display:flex;gap:2px;padding-right:6px;border-right:1px solid #dde3ea;margin-right:4px;flex-wrap:wrap;">
+                <button class="tb-btn" data-cmd="justifyLeft" title="左对齐" style="min-width:26px;">≡</button>
+                <button class="tb-btn" data-cmd="justifyCenter" title="居中" style="min-width:26px;">☰</button>
+                <button class="tb-btn" data-cmd="justifyRight" title="右对齐" style="min-width:26px;">≡</button>
+                <button class="tb-btn" data-cmd="justifyFull" title="两端对齐"
+                    style="min-width:30px;font-size:12px;">☵</button>
+            </div>
+
+            <!-- 列表 & 缩进 -->
+            <div
+                style="display:flex;gap:2px;padding-right:6px;border-right:1px solid #dde3ea;margin-right:4px;flex-wrap:wrap;">
+                <button class="tb-btn" data-cmd="insertOrderedList" title="有序列表" style="min-width:26px;">1.</button>
+                <button class="tb-btn" data-cmd="insertUnorderedList" title="无序列表" style="min-width:26px;">•</button>
+                <button class="tb-btn" data-cmd="outdent" title="减少缩进" style="min-width:26px;">←</button>
+                <button class="tb-btn" data-cmd="indent" title="增加缩进" style="min-width:26px;">→</button>
+            </div>
+
+            <!-- 链接 & 清除 -->
+            <div
+                style="display:flex;gap:2px;padding-right:6px;border-right:1px solid #dde3ea;margin-right:4px;flex-wrap:wrap;">
+                <button class="tb-btn" id="removeFormat" title="清除所有格式"
+                    style="min-width:34px;font-size:11px;color:#b91c1c;">✕</button>
+                <button class="tb-btn" id="insertLink" title="插入链接" style="min-width:34px;font-size:11px;">🔗</button>
+                <button class="tb-btn" id="unlink" title="移除链接" style="min-width:34px;font-size:11px;">🔗✕</button>
+            </div>
+
+            <!-- 行高 & 段间距 -->
+            <div style="display:flex;gap:3px;align-items:center;flex-wrap:wrap;font-size:12px;color:#334155;">
+                <span style="margin-right:1px;">行高</span>
+                <input type="number" id="lineHeight" value="1.7" step="0.1" min="0.5" max="5"
+                    style="width:40px;height:22px;padding:0 2px;border:1px solid #cbd5e1;border-radius:3px;font-size:12px;text-align:center;">
+                <span style="margin-left:2px;margin-right:2px;">段前</span>
+                <input type="number" id="marginTop" value="0" step="1" min="0" max="80"
+                    style="width:36px;height:22px;padding:0 2px;border:1px solid #cbd5e1;border-radius:3px;font-size:12px;text-align:center;">
+                <span style="margin-left:2px;margin-right:2px;">段后</span>
+                <input type="number" id="marginBottom" value="0" step="1" min="0" max="80"
+                    style="width:36px;height:22px;padding:0 2px;border:1px solid #cbd5e1;border-radius:3px;font-size:12px;text-align:center;">
+                <span style="font-size:10px;color:#94a3b8;margin-left:1px;">px</span>
+            </div>
+
+            <!-- 插入功能组 -->
+            <div
+                style="display:flex;gap:2px;padding-left:6px;border-left:1px solid #dde3ea;margin-left:4px;flex-wrap:wrap;">
+                <button class="tb-btn" id="addTextBox" title="添加文本框区域"
+                    style="min-width:34px;font-size:11px;background:#eef2ff;color:#4338ca;">📦</button>
+                <button class="tb-btn" id="addCodeBox" title="添加代码输入框"
+                    style="min-width:34px;font-size:11px;background:#1e293b;color:#f8fafc;">&lt;/&gt;</button>
+                <button class="tb-btn" id="insertImage" title="插入图片" style="min-width:34px;font-size:11px;">🖼️</button>
+                <button class="tb-btn" id="insertTable" title="插入表格" style="min-width:34px;font-size:11px;">⊞</button>
+                <button class="tb-btn" id="insertIframe" title="插入iframe"
+                    style="min-width:34px;font-size:11px;">⊡</button>
+                <button class="tb-btn" id="savefile" title="保存" style="min-width:34px;font-size:11px;">💾</button>
+            </div>
+        </div>
+
+        <!-- 编辑区域 -->
+        <div style="flex:1;overflow-y:auto;overflow-x:hidden;background:#ffffff;padding:14px 18px;outline:none;font-size:15px;line-height:1.7;color:#1e293b;caret-color:#3b82f6;"
+            contenteditable="true" id="page">
+            <p><br></p>
+        </div>
+    </div>
+
+
+    <script>
+        let uuid, name, docsinfo;
+        if (URL.parse(location.href).searchParams.get("name")) {
+
+            name = URL.parse(location.href).searchParams.get("name")
+        }
+
+
+
+
+        (function () {
+            'use strict';
+
+            const page = document.getElementById('page');
+            const foreColor = document.getElementById('foreColor');
+            const backColor = document.getElementById('backColor');
+            const fontSizeSelect = document.getElementById('fontSizeSelect');
+            const headingSelect = document.getElementById('headingSelect');
+            const lineHeightInput = document.getElementById('lineHeight');
+            const marginTopInput = document.getElementById('marginTop');
+            const marginBottomInput = document.getElementById('marginBottom');
+
+            document.execCommand('styleWithCSS', false, true);
+            document.execCommand('defaultParagraphSeparator', false, 'p');
+
+            function focusPage() {
+                if (document.activeElement !== page) {
+                    page.focus();
+                }
+            }
+
+            function insertNodeAtCursor(node) {
+                const sel = window.getSelection();
+                if (!sel.rangeCount) {
+                    page.appendChild(node);
+                    return;
+                }
+                const range = sel.getRangeAt(0);
+                range.deleteContents();
+                range.insertNode(node);
+                range.setStartAfter(node);
+                range.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(range);
+                focusPage();
+            }
+
+            function getSelectedParagraphs() {
+                const sel = window.getSelection();
+                if (!sel.rangeCount) return [];
+                const range = sel.getRangeAt(0);
+                const nodes = [];
+                const walker = document.createTreeWalker(
+                    range.commonAncestorContainer,
+                    NodeFilter.SHOW_ELEMENT,
+                    function (node) {
+                        if (node.tagName === 'P' && range.intersectsNode(node)) {
+                            return NodeFilter.FILTER_ACCEPT;
+                        }
+                        return NodeFilter.FILTER_SKIP;
+                    }
+                );
+                let node;
+                while (node = walker.nextNode()) {
+                    nodes.push(node);
+                }
+                if (nodes.length === 0) {
+                    let startNode = range.startContainer;
+                    if (startNode.nodeType === Node.TEXT_NODE) startNode = startNode.parentNode;
+                    while (startNode && startNode.tagName !== 'P') startNode = startNode.parentNode;
+                    if (startNode && startNode.tagName === 'P') nodes.push(startNode);
+                }
+                return nodes;
+            }
+
+            function applyParagraphStyles() {
+                const paragraphs = getSelectedParagraphs();
+                if (paragraphs.length === 0) {
+                    const sel = window.getSelection();
+                    if (sel.rangeCount) {
+                        let node = sel.getRangeAt(0).startContainer;
+                        if (node.nodeType === Node.TEXT_NODE) node = node.parentNode;
+                        while (node && node.tagName !== 'P') node = node.parentNode;
+                        if (node && node.tagName === 'P') paragraphs.push(node);
+                    }
+                }
+                if (paragraphs.length === 0) return;
+                const lh = lineHeightInput.value;
+                const mt = marginTopInput.value;
+                const mb = marginBottomInput.value;
+                paragraphs.forEach(p => {
+                    p.style.lineHeight = lh;
+                    p.style.marginTop = mt + 'px';
+                    p.style.marginBottom = mb + 'px';
+                });
+                focusPage();
+            }
+
+            function clearColor() {
+                const sel = window.getSelection();
+                if (!sel.rangeCount || sel.isCollapsed) return;
+                const range = sel.getRangeAt(0);
+                const nodes = [];
+                const walker = document.createTreeWalker(
+                    range.commonAncestorContainer,
+                    NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+                    function (node) {
+                        return range.intersectsNode(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+                    }
+                );
+                let node;
+                while (node = walker.nextNode()) {
+                    nodes.push(node);
+                }
+                const elements = [];
+                nodes.forEach(n => {
+                    if (n.nodeType === Node.ELEMENT_NODE) elements.push(n);
+                    else if (n.nodeType === Node.TEXT_NODE && n.parentNode) {
+                        const parent = n.parentNode;
+                        if (elements.indexOf(parent) === -1) elements.push(parent);
+                    }
+                });
+                elements.forEach(el => {
+                    el.style.color = '';
+                    el.style.backgroundColor = '';
+                    if (el.style.length === 0) el.removeAttribute('style');
+                    el.removeAttribute('color');
+                    el.removeAttribute('bgcolor');
+                });
+                const fontTags = range.commonAncestorContainer.querySelectorAll ?
+                    range.commonAncestorContainer.querySelectorAll('font') :
+                    [];
+                fontTags.forEach(font => {
+                    const span = document.createElement('span');
+                    Array.from(font.attributes).forEach(attr => {
+                        if (attr.name !== 'color') span.setAttribute(attr.name, attr.value);
+                    });
+                    if (font.color) span.style.color = font.color;
+                    span.innerHTML = font.innerHTML;
+                    font.parentNode.replaceChild(span, font);
+                });
+                focusPage();
+            }
+
+            function setFontSize(size) {
+                const sel = window.getSelection();
+                if (!sel.rangeCount || sel.isCollapsed) return;
+                const range = sel.getRangeAt(0);
+                try {
+                    const fragment = range.extractContents();
+                    const span = document.createElement('span');
+                    span.style.fontSize = size + 'px';
+                    span.appendChild(fragment);
+                    range.insertNode(span);
+                    range.selectNodeContents(span);
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                } catch (e) {
+                    document.execCommand('fontSize', false, '3');
+                    const sel2 = window.getSelection();
+                    if (sel2.rangeCount) {
+                        let node = sel2.getRangeAt(0).startContainer;
+                        if (node.nodeType === Node.TEXT_NODE) node = node.parentNode;
+                        while (node && node.nodeType === Node.ELEMENT_NODE) {
+                            if (node.tagName === 'SPAN' && node.style.fontSize) {
+                                node.style.fontSize = size + 'px';
+                                break;
+                            }
+                            node = node.parentNode;
+                        }
+                    }
+                }
+                focusPage();
+            }
+
+            function setHeading(tag) {
+                if (tag === 'p') {
+                    document.execCommand('formatBlock', false, '<p>');
+                } else {
+                    document.execCommand('formatBlock', false, '<' + tag + '>');
+                }
+                focusPage();
+            }
+
+            function insertLink() {
+                const url = prompt('请输入链接地址（URL，文章链接在目录里拿）：', '');
+                if (url && url.trim()) {
+                    document.execCommand('createLink', false, url.trim());
+                }
+                focusPage();
+            }
+            function removeLink() {
+                document.execCommand('unlink');
+                focusPage();
+            }
+            function removeAllFormat() {
+                document.execCommand('removeFormat');
+                focusPage();
+            }
+
+            function exec(cmd) {
+                document.execCommand(cmd);
+                focusPage();
+            }
+
+            // ---- 添加文本框 ----
+            function addTextBox() {
+                const bg = prompt('请输入背景颜色 (十六进制，如 #f0f4ff) :', '#f0f4ff');
+                const radius = prompt('请输入圆角半径 (px) :', '12');
+                const box = document.createElement('code');
+                box.className = 'text-box';
+                box.style.backgroundColor = bg || '#ffffff';
+                box.style.borderRadius = (radius ? radius + 'px' : '12px');
+                const p = document.createElement('p');
+                p.innerHTML = '<br>';
+                box.appendChild(p);
+                insertNodeAtCursor(box);
+                const range = document.createRange();
+                const sel = window.getSelection();
+                range.setStart(p, 0);
+                range.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(range);
+                focusPage();
+            }
+
+            // ---- ★ 修改：添加代码输入框（带类型提示，保留空行） ----
+            function addCodeBox() {
+                const lang = prompt('请输入代码类型 (如 python, javascript, html, css) :', '');
+                if (lang === null) return; // 用户取消
+
+                const box = document.createElement('div');
+                box.className = 'codeinput';
+                box.setAttribute('data-codetype', lang.trim() || 'plaintext');
+
+                // 创建两个段落，第二个为空行，保证底部始终有可点击区域
+                const p1 = document.createElement('p');
+                p1.innerHTML = '<br>';
+                const p2 = document.createElement('p');
+                p2.innerHTML = '<br>';
+                box.appendChild(p1);
+                box.appendChild(p2);
+
+                insertNodeAtCursor(box);
+
+                // 将光标定位到第一个段落
+                const range = document.createRange();
+                const sel = window.getSelection();
+                range.setStart(p1, 0);
+                range.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(range);
+                focusPage();
+            }
+
+            // ---- 插入图片 ----
+            function insertImage() {
+                const choice = confirm('点击"确定"选择本地图片，点击"取消"输入图片URL');
+                if (choice) {
+                    const input = document.createElement('input');
+                    input.type = 'file';
+                    input.accept = 'image/*';
+                    input.onchange = function (e) {
+                        const file = e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = function (ev) {
+                            const img = document.createElement('img');
+                            img.src = ev.target.result;
+                            img.style.maxWidth = '100%';
+                            img.style.height = 'auto';
+                            insertNodeAtCursor(img);
+                        };
+                        reader.readAsDataURL(file);
+                        document.body.removeChild(input);
+                    };
+                    input.style.display = 'none';
+                    document.body.appendChild(input);
+                    input.click();
+                } else {
+                    const url = prompt('请输入图片URL：');
+                    if (url && url.trim()) {
+                        const img = document.createElement('img');
+                        img.src = url.trim();
+                        img.style.maxWidth = '100%';
+                        img.style.height = 'auto';
+                        insertNodeAtCursor(img);
+                    }
+                }
+            }
+
+            // ---- 插入表格 ----
+            function insertTable() {
+                const rows = prompt('请输入行数：', '3');
+                const cols = prompt('请输入列数：', '3');
+                const r = parseInt(rows, 10);
+                const c = parseInt(cols, 10);
+                if (isNaN(r) || isNaN(c) || r < 1 || c < 1) {
+                    alert('请输入有效的正整数');
+                    return;
+                }
+                const table = document.createElement('table');
+                table.className = 'editor-table';
+                for (let i = 0; i < r; i++) {
+                    const tr = document.createElement('tr');
+                    for (let j = 0; j < c; j++) {
+                        const td = document.createElement(i === 0 ? 'th' : 'td');
+                        td.textContent = ' ';
+                        tr.appendChild(td);
+                    }
+                    table.appendChild(tr);
+                }
+                insertNodeAtCursor(table);
+                const firstCell = table.querySelector('td, th');
+                if (firstCell) {
+                    const range = document.createRange();
+                    const sel = window.getSelection();
+                    range.setStart(firstCell, 0);
+                    range.collapse(true);
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                }
+                focusPage();
+            }
+
+            // ---- 插入iframe ----
+            function insertIframe() {
+                const url = prompt('请输入iframe的URL：', 'https://example.com');
+                if (!url || !url.trim()) return;
+                const wrapper = document.createElement('div');
+                wrapper.className = 'iframe-wrapper';
+                const iframe = document.createElement('iframe');
+                iframe.src = url.trim();
+                iframe.style.width = '100%';
+                iframe.style.height = '400px';
+                iframe.setAttribute('scrolling', 'auto');
+                iframe.onload = function () {
+                    try {
+                        const contentHeight = iframe.contentWindow.document.body.scrollHeight;
+                        if (contentHeight > 0) {
+                            iframe.style.height = Math.min(contentHeight + 20, 600) + 'px';
+                        }
+                    } catch (e) { /* 跨域忽略 */ }
+                };
+                wrapper.appendChild(iframe);
+                insertNodeAtCursor(wrapper);
+            }
+
+            // ---- 绑定事件 ----
+            document.querySelectorAll('.tb-btn[data-cmd]').forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    exec(this.getAttribute('data-cmd'));
+                    updateActiveState();
+                });
+            });
+
+            foreColor.addEventListener('input', function () {
+                document.execCommand('foreColor', false, this.value);
+                focusPage();
+            });
+            backColor.addEventListener('input', function () {
+                document.execCommand('hiliteColor', false, this.value);
+                focusPage();
+            });
+            document.getElementById('clearColor').addEventListener('click', clearColor);
+
+            fontSizeSelect.addEventListener('change', function () {
+                const size = parseInt(this.value, 10);
+                if (!isNaN(size) && size > 0) setFontSize(size);
+            });
+
+            headingSelect.addEventListener('change', function () {
+                setHeading(this.value);
+            });
+
+            [lineHeightInput, marginTopInput, marginBottomInput].forEach(inp => {
+                inp.addEventListener('input', applyParagraphStyles);
+            });
+
+            document.getElementById('insertLink').addEventListener('click', insertLink);
+            document.getElementById('unlink').addEventListener('click', removeLink);
+            document.getElementById('removeFormat').addEventListener('click', removeAllFormat);
+
+            document.getElementById('addTextBox').addEventListener('click', addTextBox);
+            document.getElementById('addCodeBox').addEventListener('click', addCodeBox);
+            document.getElementById('insertImage').addEventListener('click', insertImage);
+            document.getElementById('insertTable').addEventListener('click', insertTable);
+            document.getElementById('insertIframe').addEventListener('click', insertIframe);
+
+            function updateActiveState() {
+                ['bold', 'italic', 'strikeThrough', 'underline', 'subscript', 'superscript'].forEach(cmd => {
+                    const btn = document.querySelector(`.tb-btn[data-cmd="${cmd}"]`);
+                    if (btn) {
+                        try {
+                            btn.classList.toggle('active', document.queryCommandState(cmd));
+                        } catch (e) {
+                            btn.classList.remove('active');
+                        }
+                    }
+                });
+            }
+            document.addEventListener('selectionchange', updateActiveState);
+
+            // ---- 初始化 ----
+            page.focus();
+            setTimeout(() => {
+                if (page.childNodes.length === 0) {
+                    const p = document.createElement('p');
+                    p.innerHTML = '<br>';
+                    page.appendChild(p);
+                }
+                page.focus();
+                const range = document.createRange();
+                const sel = window.getSelection();
+                const lastNode = page.lastChild;
+                if (lastNode) {
+                    if (lastNode.lastChild) range.setStartAfter(lastNode.lastChild);
+                    else range.setStart(lastNode, 0);
+                    range.collapse(false);
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                }
+                updateActiveState();
+            }, 50);
+
+            // ---- 空段落保持 <br> ----
+            page.addEventListener('input', function () {
+                const paragraphs = page.querySelectorAll('p');
+                paragraphs.forEach(p => {
+                    if (p.textContent === '' && p.children.length === 0) {
+                        const br = document.createElement('br');
+                        p.appendChild(br);
+                    }
+                });
+                if (page.textContent.trim() === '' && page.children.length === 0) {
+                    const p = document.createElement('p');
+                    p.innerHTML = '<br>';
+                    page.appendChild(p);
+                }
+            });
+
+            // ---- 快捷键 Ctrl+K ----
+            page.addEventListener('keydown', function (e) {
+                if (e.ctrlKey && e.key === 'k') {
+                    e.preventDefault();
+                    insertLink();
+                } else if (e.ctrlKey && e.key === "s") {
+                    e.preventDefault();
+
+                    const xhr = new XMLHttpRequest()
+                    xhr.open("PUT", "/save/docs")
+                    const uploadData = {}
+                    uploadData.text = document.getElementById("page").innerHTML
+                    if (!uuid) {
+                        uuid = createUUID()
+                    }
+                    uploadData.uuid = uuid
+                    uploadData.name = name
+                    xhr.send(JSON.stringify(uploadData))
+                    xhr.onload = () => {
+                        alert("保存成功")
+                    }
+
+
+                }
+            });
+            // ---- 插入分割线 ----
+            function insertHr() {
+                const hr = document.createElement('hr');
+                hr.style.cssText = 'border: none; height: 2px; background: linear-gradient(to right, #e2e8f0, #94a3b8, #e2e8f0); margin: 16px 0;';
+                insertNodeAtCursor(hr);
+                // 光标移到分割线后面
+                const range = document.createRange();
+                const sel = window.getSelection();
+                range.setStartAfter(hr);
+                range.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(range);
+                focusPage();
+            }
+            document.getElementById('insertHr').addEventListener('click', insertHr);
+            // ---- 阻止拖入 ----
+            page.addEventListener('dragover', e => e.preventDefault());
+            page.addEventListener('drop', e => e.preventDefault());
+
+            // ---- 防止工具栏按钮抢焦点 ----
+            document.querySelectorAll('.tb-btn').forEach(btn => {
+                btn.addEventListener('mousedown', function (e) {
+                    e.preventDefault();
+                });
+            });
+
+        })();
+        window.alert = (t, time = 3000) => { let d = document.getElementById('d'); d.textContent = t; d.show(); setTimeout(() => d.close(), time) }
+        function createUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'y' ? (r & 0x3) | 0x8 : r;
+                return v.toString(16);
+            });
+        }
+        document.getElementById("savefile").onclick = () => {
+            const xhr = new XMLHttpRequest()
+            xhr.open("PUT", "/save/docs")
+            const uploadData = {}
+            uploadData.text = document.getElementById("page").innerHTML
+            if (!uuid) {
+                uuid = createUUID()
+            }
+            uploadData.uuid = uuid
+            uploadData.name = name
+            xhr.send(JSON.stringify(uploadData))
+            xhr.onload = () => {
+                alert("保存成功")
+                if (JSON.parse(xhr.response).czb) {
+                    newarticle()
+                }
+            }
+
+        }
+        function findlist(list, need) {
+            for (let i = 0; i < list.length; i++) {
+                if (list[i] == need) {
+                    return i;
+                }
+            }
+
+        }
+        let tabselect = 0
+        let textlist, contents
+        let contentselect = -1;
+        let depth = 0
+        const textlistelement = document.getElementById("articlelist").children[0]
+        const contentselement = document.getElementById("contentslist").children[0]
+        const textlistdom = document.getElementById("articlelist")
+        const contentsdom = document.getElementById("contentslist")
+        textlistdom.removeChild(textlistelement)
+        contentsdom.removeChild(contentselement)
+        const menulist = document.getElementById("menulist")
+        //menulist.removeChild(textlistdom)
+        menulist.removeChild(contentsdom)
+        document.getElementById("buttonclass").style.display = "none"
+        document.getElementById("documentadmin").style.color = "#000000"
+        document.getElementById("documentadmin").onclick = () => {
+            if (!choosefile) {
+                tabselect = 0
+                menulist.removeChild(menulist.children[0])
+                document.getElementById("buttonclass").style.display = "none"
+                document.getElementById("documentadmin").style.color = "#000000"
+                document.getElementById("pageadmin").style.color = ""
+                menulist.appendChild(textlistdom)
+            }
+        }
+        document.getElementById("pageadmin").onclick = () => {
+            if (!choosefile) {
+                tabselect = 1
+                menulist.removeChild(menulist.children[0])
+                document.getElementById("buttonclass").style.display = "flex"
+                document.getElementById("documentadmin").style.color = ""
+                document.getElementById("pageadmin").style.color = "#000000"
+                menulist.appendChild(contentsdom)
+            }
+
+        }
+        let newthisthing;
+        let choosefile = false;
+        let choosefileedit;
+        let getmenu = new XMLHttpRequest()
+        function summondata(object) {
+            const data = { name: name, enname: "maincontents", contents: [], contentsen: [] }
+            const ennamelist = []
+            let iobject = object
+            while (true) {
+                ennamelist.push(iobject.dataset.enname)
+                if (!iobject.parentsnode) {
+                    break;
+                }
+                iobject = iobject.parentsnode
+            }
+            //console.log(ennamelist)
+            let idata = data
+            for (let i = ennamelist.length - 1; i >= 0; i--) {
+                idata.contents.push({ enname: ennamelist[i], contents: [], contentsen: [] })
+                idata = idata.contents[0]
+            }
+            //console.log(object, object.contentsraw, object.contentsraw.url)
+            idata.name = object.contentsraw.name
+            idata.url = object.contentsraw.url
+            idata.enname = object.contentsraw.enname
+            if (object.contentsraw.newenname) idata.newenname = object.contentsraw.newenname
+            return data;
+        }
+        function insertAfter(newt, target) {
+            const parent = target.parentNode;
+            parent.insertBefore(newt, target.nextElementSibling)
+        }
+        function depthset(object, thisnod) {
+            depth += 1
+            for (let i = 0; i < object.contents.length; i++) {
+                let thisnode = contentselement.cloneNode(true)
+                thisnode.children[0].innerText = object.contents[i].name
+                thisnode.dataset.enname = object.contentsen[i]
+                if (object.contents[i].url) {
+                    if (object.contents[i].url.slice(0, 4) == "uuid") {
+                        thisnode.title = "已设置绑定文章"
+                    } else {
+                        thisnode.title = "设置访问链接为" + object.contentsen[i].url
+                    }
+
+                } else {
+                    thisnode.title = "未设置访问链接或未绑定文章"
+                }
+                thisnode.dataset.depth = depth
+                thisnode.style.marginLeft = "calc(2% + " + (8 * depth) + "px)"
+                thisnode.style.width = "calc(96% - " + (8 * depth) + "px)"
+                contentsdom.appendChild(thisnode)
+                thisnode.parentsnode = thisnod
+                thisnode.contentsraw = object.contents[i]
+                depthset(object.contents[i], thisnode)
+
+                thisnode.addEventListener("click", (e) => {
+                    e.preventDefault()
+                    for (let i = 0; i < contentsdom.children.length; i++) {
+                        contentsdom.children[i].style.backgroundColor = ""
+                    }
+                    e.target.style.backgroundColor = "#eeeeee"
+                    contentselect = findlist(contentsdom.children, e.target)
+
+
+                })
+                
+                thisnode.children[1].children[2].addEventListener("click",(e)=>{
+                    let ennamelist = []
+                    iobject = e.target.parentNode.parentNode
+                    while (true) {
+                        ennamelist.push(iobject.dataset.enname)
+                        if (!iobject.parentsnode) {
+                            break;
+                        }
+                        iobject = iobject.parentsnode
+                    }
+                    ennamelist.reverse()
+                    alert("/page/" + ennamelist.join("/") + "/index.html")
+                    e.stopPropagation()
+                })
+                thisnode.children[1].children[1].addEventListener("click", (e) => {
+                    if (confirm("请选择绑定类型，选择确认为绑定文章，取消为绑定链接")) {
+                        alert("请点选文章")
+                        document.getElementById("buttonclass").style.display = "none"
+                        choosefile = true
+                        choosefileedit = e.target
+                        menulist.removeChild(menulist.children[0])
+                        menulist.appendChild(textlistdom)
+                    } else {
+                        let prom = prompt("请选择绑定链接，不填写或按取消为不绑定任何东西")
+                        if (!prom) {
+                            e.target.parentNode.parentNode.contentsraw.url = null
+                            e.target.parentNode.parentNode.title = "未设置访问链接或未绑定文章"
+                        } else {
+                            e.target.parentNode.parentNode.contentsraw.url = prom
+                            e.target.parentNode.parentNode.title = "设置访问链接为" + prom
+
+                        }
+                        xhr = new XMLHttpRequest()
+                        xhr.open("PUT", "/save/content")
+                        xhr.send(JSON.stringify(summondata(e.target.parentNode.parentNode)))
+
+                    }
+                    e.stopPropagation()
+
+                })
+                thisnode.children[1].children[0].addEventListener("click", (e) => {
+                    createContext(e)
+                    e.stopPropagation()
+
+                })
+            }
+            depth -= 1
+        }
+        getmenu.open("GET", "/load/article?name=" + encodeURIComponent(name))
+        getmenu.onload = () => {
+            docsinfo = JSON.parse(getmenu.response)
+            textlist = docsinfo.docs
+            contents = docsinfo.contents
+            if (docsinfo.docs.length != 0) {
+                uuid = docsinfo.docs[docsinfo.docs.length - 1].uuid
+                const getdocs = new XMLHttpRequest()
+                getdocs.open("GET", "/save/docs?name=" + encodeURIComponent(name) + "&uuid=" + encodeURIComponent(uuid))
+                getdocs.onload = () => {
+                    document.getElementById("page").innerHTML = JSON.parse(getdocs.response).text
+                }
+                getdocs.send()
+                docsinfo.docs.forEach((e) => {
+                    let thisthing = textlistelement.cloneNode(true)
+                    thisthing.children[0].innerText = e.name
+                    textlistdom.appendChild(thisthing)
+                    thisthing.addEventListener("click", async (e) => {
+                        if (choosefile) {
+                            choosefileedit.parentNode.parentNode.contentsraw.url = "uuid://" + docsinfo.docs[findlist(textlistdom.children, e.target)].uuid
+                            xhr = new XMLHttpRequest()
+                            xhr.open("PUT", "/save/content")
+                            xhr.send(JSON.stringify(summondata(choosefileedit.parentNode.parentNode)))
+                            e.stopPropagation()
+                            menulist.removeChild(menulist.children[0])
+                            menulist.appendChild(contentsdom)
+                            alert("选择成功")
+                            document.getElementById("buttonclass").style.display = "flex"
+                            choosefile = false
+                            choosefileedit.parentNode.parentNode.title = "已绑定文章，标题为：" + e.target.children[0].innerText
+                        } else {
+                            for (let i = 0; i < textlistdom.children.length; i++) {
+                                textlistdom.children[i].style.backgroundColor = ""
+                            }
+                            const xhr = new XMLHttpRequest()
+                            xhr.open("PUT", "/save/docs")
+                            const uploadData = {}
+                            uploadData.text = document.getElementById("page").innerHTML
+                            if (!uuid) {
+                                uuid = createUUID()
+                            }
+                            uploadData.uuid = uuid
+                            uploadData.name = name
+                            xhr.send(JSON.stringify(uploadData))
+                            await new Promise((resolve, reject) => {
+                                xhr.onload = () => {
+                                    alert("保存成功")
+                                    if (JSON.parse(xhr.response).czb) {
+                                        newarticle()
+                                    }
+                                    resolve()
+                                }
+                            })
+                            uuid = docsinfo.docs[findlist(textlistdom.children, e.target)].uuid
+                            textlistdom.children[findlist(textlistdom.children, e.target)].style.backgroundColor = "#eeeeee"
+                            const getdocs = new XMLHttpRequest()
+                            getdocs.open("GET", "/save/docs?name=" + encodeURIComponent(name) + "&uuid=" + encodeURIComponent(uuid))
+                            getdocs.onload = () => {
+                                document.getElementById("page").innerHTML = JSON.parse(getdocs.response).text
+                            }
+                            getdocs.send()
+                        }
+
+
+                    })
+
+                    thisthing.children[1].children[0].addEventListener("click", (e) => {
+                        e.stopPropagation()
+                        tname = prompt("请修改文章名称", docsinfo.docs[findlist(textlistdom.children, e.target.parentElement.parentElement)].name)
+                        if (tname) {
+                            const xhr = new XMLHttpRequest()
+                            xhr.open("PATCH", "/save/editfile")
+                            xhr.send(JSON.stringify({ name: name, number: findlist(textlistdom.children, e.target.parentElement.parentElement), editname: tname }))
+                            xhr.onload = () => {
+                                docsinfo.docs[findlist(textlistdom.children, e.target.parentElement.parentElement)].name = tname
+                                e.target.parentElement.parentElement.children[0].innerText = tname
+                            }
+                        }
+                    })
+                    thisthing.children[1].children[1].addEventListener("click", (e) => {
+                        e.stopPropagation()
+                        let cf = confirm("该操作不可撤销！确定操作？")
+                        if (cf) {
+                            const xhr = new XMLHttpRequest()
+                            xhr.open("DELETE", "/save/editfile")
+                            xhr.send(JSON.stringify({ name: name, number: findlist(textlistdom.children, e.target.parentElement.parentElement) }))
+                            xhr.onload = () => {
+                                docsinfo.docs.splice(findlist(textlistdom.children, e.target.parentElement.parentElement), 1)
+                                textlistdom.removeChild(e.target.parentElement.parentElement)
+                            }
+                        }
+                    })
+                })
+                textlistdom.children[textlistdom.children.length - 1].style.backgroundColor = "#eeeeee"
+            }
+            newthisthing = textlistelement.cloneNode(true)
+            newthisthing.children[0].innerText = "点击创建新文章"
+            newthisthing.children[0].style.color = "gray"
+            newthisthing.children[1].style.display = "none"
+            textlistdom.appendChild(newthisthing)
+            newthisthing.addEventListener("click", async (e) => {
+                if (choosefile) {
+                    alert("不得选择未创建文章")
+                } else {
+                    for (let i = 0; i < textlistdom.children.length; i++) {
+                        textlistdom.children[i].style.backgroundColor = ""
+                    }
+                    const xhr = new XMLHttpRequest()
+                    xhr.open("PUT", "/save/docs")
+                    const uploadData = {}
+                    uploadData.text = document.getElementById("page").innerHTML
+                    if (!uuid) {
+                        uuid = createUUID()
+                    }
+                    uploadData.uuid = uuid
+                    uploadData.name = name
+                    xhr.send(JSON.stringify(uploadData))
+                    await new Promise((resolve, reject) => {
+                        xhr.onload = () => {
+                            alert("保存成功")
+                            if (JSON.parse(xhr.response).czb) {
+                                newarticle()
+                            }
+                            resolve()
+                        }
+                    })
+                    uuid = undefined
+                    document.getElementById("page").innerHTML = `
+            <p><br></p>
+                `
+                }
+            })
+            for (let i = 0; i < contents.contents.length; i++) {
+                let thisnode = contentselement.cloneNode(true)
+                thisnode.children[0].innerText = contents.contents[i].name
+                thisnode.dataset.enname = contents.contents[i].enname
+                thisnode.dataset.depth = depth
+                contentsdom.appendChild(thisnode)
+                if (contents.contents[i].url) {
+                    if (contents.contents[i].url.slice(0, 4) == "uuid") {
+                        thisnode.title = "已设置绑定文章"
+                    } else {
+                        thisnode.title = "设置访问链接为" + contents.contents[i].url
+                    }
+
+                } else {
+                    thisnode.title = "未设置访问链接或未绑定文章"
+                }
+                thisnode.contentsraw = contents.contents[i]
+                depthset(contents.contents[i], thisnode)
+                thisnode.addEventListener("click", (e) => {
+                    for (let i = 0; i < contentsdom.children.length; i++) {
+                        contentsdom.children[i].style.backgroundColor = ""
+
+                    }
+                    e.target.style.backgroundColor = "#eeeeee"
+                    contentselect = findlist(contentsdom.children, e.target)
+                })
+                
+                thisnode.children[1].children[2].addEventListener("click", (e) => {
+                    let ennamelist = []
+                    iobject = e.target.parentNode.parentNode
+                    while (true) {
+                        ennamelist.push(iobject.dataset.enname)
+                        if (!iobject.parentsnode) {
+                            break;
+                        }
+                        iobject = iobject.parentsnode
+                    }
+                    ennamelist.reverse()
+                    alert("/page/" + ennamelist.join("/") + "/index.html")
+                    e.stopPropagation()
+                })
+                thisnode.children[1].children[1].addEventListener("click", (e) => {
+                    if (confirm("请选择绑定类型，选择确认为绑定文章，取消为绑定链接")) {
+                        alert("请点选文章")
+                        document.getElementById("buttonclass").style.display = "none"
+                        choosefile = true
+                        choosefileedit = e.target
+                        menulist.removeChild(menulist.children[0])
+                        menulist.appendChild(textlistdom)
+                    } else {
+                        let prom = prompt("请选择绑定链接，不填写或按取消为不绑定任何东西")
+                        if (!prom) {
+                            e.target.parentNode.parentNode.contentsraw.url = null
+                            e.target.parentNode.parentNode.title = "未设置访问链接或未绑定文章"
+                        } else {
+                            e.target.parentNode.parentNode.contentsraw.url = prom
+                            e.target.parentNode.parentNode.title = "设置访问链接为" + prom
+                        }
+
+                        xhr = new XMLHttpRequest()
+                        xhr.open("PUT", "/save/content")
+                        xhr.send(JSON.stringify(summondata(e.target.parentNode.parentNode)))
+
+                    }
+                    e.stopPropagation()
+
+                })
+                thisnode.children[1].children[0].addEventListener("click", (e) => {
+                    createContext(e)
+                    e.stopPropagation()
+
+                })
+            }
+        }
+        getmenu.send()
+        function newarticle() {
+            for (let i = 0; i < textlistdom.children.length; i++) {
+                textlistdom.children[i].style.backgroundColor = ""
+            }
+            textlist.push({ uuid: uuid, name: "未命名" })
+            let thisthing = textlistelement.cloneNode(true)
+            thisthing.children[0].innerText = "未命名"
+            textlistdom.removeChild(newthisthing)
+            textlistdom.appendChild(thisthing)
+            textlistdom.appendChild(newthisthing)
+            thisthing.style.backgroundColor = "#eeeeee"
+            thisthing.addEventListener("click", async (e) => {
+                if (choosefile) {
+                    choosefileedit.parentNode.parentNode.contentsraw.url = "uuid://" + docsinfo.docs[findlist(textlistdom.children, e.target)].uuid
+                    xhr = new XMLHttpRequest()
+                    xhr.open("PUT", "/save/content")
+                    xhr.send(JSON.stringify(summondata(choosefileedit.parentNode.parentNode)))
+                    e.stopPropagation()
+                    menulist.removeChild(menulist.children[0])
+                    menulist.appendChild(contentsdom)
+                    alert("选择成功")
+                    choosefile = false
+                    document.getElementById("buttonclass").style.display = "flex"
+                    choosefileedit.parentNode.parentNode.title = "已绑定文章，标题为：" + e.target.children[0].innerText
+                } else {
+                    for (let i = 0; i < textlistdom.children.length; i++) {
+                        textlistdom.children[i].style.backgroundColor = ""
+                    }
+                    const xhr = new XMLHttpRequest()
+                    xhr.open("PUT", "/save/docs")
+                    const uploadData = {}
+                    uploadData.text = document.getElementById("page").innerHTML
+                    if (!uuid) {
+                        uuid = createUUID()
+                    }
+                    uploadData.uuid = uuid
+                    uploadData.name = name
+                    xhr.send(JSON.stringify(uploadData))
+                    await new Promise((resolve, reject) => {
+                        xhr.onload = () => {
+                            alert("保存成功")
+                            if (JSON.parse(xhr.response).czb) {
+                                newarticle()
+                            }
+                            resolve()
+                        }
+                    })
+                    uuid = docsinfo.docs[findlist(textlistdom.children, e.target)].uuid
+                    const getdocs = new XMLHttpRequest()
+                    getdocs.open("GET", "/save/docs?name=" + encodeURIComponent(name) + "&uuid=" + encodeURIComponent(uuid))
+                    getdocs.onload = () => {
+                        document.getElementById("page").innerHTML = JSON.parse(getdocs.response).text
+                    }
+                    getdocs.send()
+                    textlistdom.children[findlist(textlistdom.children, e.target)].style.backgroundColor = "#eeeeee"
+                }
+
+            })
+            thisthing.children[1].children[0].addEventListener("click", (e) => {
+                e.stopPropagation()
+                tname = prompt("请修改文章名称", docsinfo.docs[findlist(textlistdom.children, e.target.parentElement.parentElement)].name)
+                if (tname) {
+                    const xhr = new XMLHttpRequest()
+                    xhr.open("PATCH", "/save/editfile")
+                    xhr.send(JSON.stringify({ name: name, number: findlist(textlistdom.children, e.target.parentElement.parentElement), editname: tname }))
+                    xhr.onload = () => {
+                        docsinfo.docs[findlist(textlistdom.children, e.target.parentElement.parentElement)].name = tname
+                        e.target.parentElement.parentElement.children[0].innerText = tname
+                    }
+                }
+            })
+            thisthing.children[1].children[1].addEventListener("click", (e) => {
+                e.stopPropagation()
+                let cf = confirm("该操作不可撤销！确定操作？")
+                if (cf) {
+                    const xhr = new XMLHttpRequest()
+                    xhr.open("DELETE", "/save/editfile")
+                    xhr.send(JSON.stringify({ name: name, number: findlist(textlistdom.children, e.target.parentElement.parentElement) }))
+                    xhr.onload = () => {
+                        docsinfo.docs.splice(findlist(textlistdom.children, e.target.parentElement.parentElement), 1)
+                        textlistdom.removeChild(e.target.parentElement.parentElement)
+                    }
+                }
+            })
+        }
+        document.getElementById("addcontents").onclick = () => {
+            let tname = prompt("请输入目录名称（不是文章标题）")
+            if (tname) {
+                let enname = prompt("请输入英文名称（不得包含特殊字符）")
+                if (enname) {
+                    //console.log(enname, enname.includes("<"))
+                    if(enname.includes("/") | enname.includes("\\") | enname.includes("<") | enname.includes(">") |enname.includes("|") |enname.includes('"') | enname.includes("?") |enname.includes(":") |enname.includes("*")){
+                        alert('英文名不得包含/\\:*?"<>|等字符')
+                        return undefined;
+                    }
+                    //console.log(enname, contents.contentsen)
+                    if (contents.contentsen.indexOf(enname) != -1) {
+                        alert("英文名称不能重复")
+                        return undefined;
+                    }
+                    let thisnode = contentselement.cloneNode(true)
+                    thisnode.title = "未设置访问链接或未绑定文章"
+                    //console.log(contentselement,thisnode)
+                    thisnode.children[0].innerText = tname
+                    thisnode.dataset.enname = enname
+                    let idepth = -1
+                    thisnode.dataset.depth = idepth + 1
+                    thisnode.style.marginLeft = "calc(2% + " + (8 * (idepth + 1)) + "px)"
+                    thisnode.style.width = "calc(96% - " + (8 * (idepth + 1)) + "px)"
+                    contentsdom.appendChild(thisnode)
+                    thisnode.contentsraw = { name: tname, enname: enname, url: null, contents: [], contentsen: [] }
+                    contents.contents.push(thisnode.contentsraw)
+                    contents.contentsen.push(thisnode.contentsraw.enname)
+                    xhr = new XMLHttpRequest()
+                    xhr.open("POST", "/save/content")
+                    xhr.send(JSON.stringify(summondata(thisnode)))
+                    thisnode.addEventListener("click", (e) => {
+
+                        for (let i = 0; i < contentsdom.children.length; i++) {
+                            contentsdom.children[i].style.backgroundColor = ""
+                        }
+                        e.target.style.backgroundColor = "#eeeeee"
+                        contentselect = findlist(contentsdom.children, e.target)
+                    })
+                    
+                    thisnode.children[1].children[2].addEventListener("click", (e) => {
+                        let ennamelist = []
+                        iobject = e.target.parentNode.parentNode
+                        while (true) {
+                            ennamelist.push(iobject.dataset.enname)
+                            if (!iobject.parentsnode) {
+                                break;
+                            }
+                            iobject = iobject.parentsnode
+                        }
+                        ennamelist.reverse()
+                        alert("/page/" + ennamelist.join("/") + "/index.html")
+                        e.stopPropagation()
+                    })
+                    thisnode.children[1].children[1].addEventListener("click", (e) => {
+                        if (confirm("请选择绑定类型，选择确认为绑定文章，取消为绑定链接")) {
+                            alert("请点选文章")
+                            document.getElementById("buttonclass").style.display = "none"
+                            choosefile = true
+                            choosefileedit = e.target
+                            menulist.removeChild(menulist.children[0])
+                            menulist.appendChild(textlistdom)
+                        } else {
+                            let prom = prompt("请选择绑定链接，不填写或按取消为不绑定任何东西")
+                            if (!prom) {
+                                e.target.parentNode.parentNode.contentsraw.url = null
+                                e.target.parentNode.parentNode.title = "未设置访问链接或未绑定文章"
+                            } else {
+                                e.target.parentNode.parentNode.contentsraw.url = prom
+                                e.target.parentNode.parentNode.title = "设置访问链接为" + prom
+
+                            }
+                            xhr = new XMLHttpRequest()
+                            xhr.open("PUT", "/save/content")
+                            xhr.send(JSON.stringify(summondata(e.target.parentNode.parentNode)))
+
+                        }
+                        e.stopPropagation()
+
+                    })
+                    thisnode.children[1].children[0].addEventListener("click", (e) => {
+                        createContext(e)
+                        e.stopPropagation()
+                    })
+
+                }
+            }
+        }
+        function createContext(e) {
+            let tname = prompt("请输入目录名称（不是文章标题）")
+            if (tname) {
+                let enname = prompt("请输入英文名称（不得包含特殊字符）")
+                if (enname) {
+                    if (enname.includes("/") & enname.includes("\\") & enname.includes("<") & enname.includes(">") & enname.includes("|") & enname.includes('"') & enname.includes("?") & enname.includes(":") & enname.includes("*")) {
+                        alert('英文名不得包含/\\:*?"<>|等字符')
+                        return undefined;
+                    }
+                    if (e.target.parentNode.parentNode.contentsraw.contentsen.indexOf(enname) != -1) {
+                        alert("英文名称不能重复")
+                        e.stopPropagation()
+                        return undefined;
+                    }
+                    let thisnode = contentselement.cloneNode(true)
+                    thisnode.title = "未设置访问链接或未绑定文章"
+                    //console.log(contentselement,thisnode)
+                    thisnode.children[0].innerText = tname
+                    thisnode.dataset.enname = enname
+                    let idepth = Number(e.target.parentNode.parentNode.dataset.depth)
+                    thisnode.dataset.depth = idepth + 1
+                    thisnode.style.marginLeft = "calc(2% + " + (8 * (idepth + 1)) + "px)"
+                    thisnode.style.width = "calc(96% - " + (8 * (idepth + 1)) + "px)"
+                    insertAfter(thisnode, e.target.parentNode.parentNode)
+                    thisnode.parentsnode = e.target.parentNode.parentNode
+                    thisnode.contentsraw = { name: tname, enname: enname, url: null, contents: [], contentsen: [] }
+                    thisnode.parentsnode.contentsraw.contents.push(thisnode.contentsraw)
+                    thisnode.parentsnode.contentsraw.contentsen.push(thisnode.contentsraw.enname)
+                    xhr = new XMLHttpRequest()
+                    xhr.open("POST", "/save/content")
+                    xhr.send(JSON.stringify(summondata(thisnode)))
+                    thisnode.addEventListener("click", (e) => {
+                        for (let i = 0; i < contentsdom.children.length; i++) {
+                            contentsdom.children[i].style.backgroundColor = ""
+                        }
+                        e.target.style.backgroundColor = "#eeeeee"
+                        contentselect = findlist(contentsdom.children, e.target)
+                    })
+                    
+                    thisnode.children[1].children[2].addEventListener("click", (e) => {
+                        let ennamelist = []
+                        iobject = e.target.parentNode.parentNode
+                        while (true) {
+                            ennamelist.push(iobject.dataset.enname)
+                            if (!iobject.parentsnode) {
+                                break;
+                            }
+                            iobject = iobject.parentsnode
+                        }
+                        ennamelist.reverse()
+                        alert("/page/" + ennamelist.join("/") + "/index.html")
+                        e.stopPropagation()
+                    })
+                    thisnode.children[1].children[1].addEventListener("click", (e) => {
+                        if (confirm("请选择绑定类型，选择确认为绑定文章，取消为绑定链接")) {
+                            alert("请点选文章")
+                            document.getElementById("buttonclass").style.display = "none"
+                            choosefile = true
+                            choosefileedit = e.target
+                            menulist.removeChild(menulist.children[0])
+                            menulist.appendChild(textlistdom)
+                        } else {
+                            let prom = prompt("请选择绑定链接，不填写或按取消为不绑定任何东西")
+                            if (!prom) {
+                                e.target.parentNode.parentNode.contentsraw.url = null
+                                e.target.parentNode.parentNode.title = "未设置访问链接或未绑定文章"
+                            } else {
+                                e.target.parentNode.parentNode.contentsraw.url = prom
+                                e.target.parentNode.parentNode.title = "设置访问链接为" + prom
+
+                            }
+                            xhr = new XMLHttpRequest()
+                            xhr.open("PUT", "/save/content")
+                            xhr.send(JSON.stringify(summondata(e.target.parentNode.parentNode)))
+
+                        }
+                        e.stopPropagation()
+
+                    })
+                    thisnode.children[1].children[0].addEventListener("click", (e) => {
+                        createContext(e)
+                        e.stopPropagation()
+
+                    })
+
+                }
+            }
+        }
+        document.getElementById("rechangedata").addEventListener("click", (e) => {
+            if (contentselect == -1) {
+                alert("请先选择目录再修改名称（不得修改英文名称）")
+            } else {
+                let tname = prompt("请修改目录名称（不是文章标题）", contentsdom.children[contentselect].children[0].innerText)
+                if (tname) {
+                    contentsdom.children[contentselect].children[0].innerText = tname
+                    contentsdom.children[contentselect].contentsraw.name = tname
+                    xhr = new XMLHttpRequest()
+                    xhr.open("PATCH", "/save/content")
+                    xhr.send(JSON.stringify(summondata(contentsdom.children[contentselect])))
+                }
+            }
+
+        })
+        document.getElementById("cleararticle").addEventListener("click", (e) => {
+            if (contentselect == -1) {
+                alert("请先选择目录再修改名称")
+            } else {
+                if (confirm("确定删除该目录项？不可撤销，且删除的如果有子目录会连带删除")) {
+                    xhr = new XMLHttpRequest()
+                    xhr.open("DELETE", "/save/content")
+                    xhr.send(JSON.stringify(summondata(contentsdom.children[contentselect])))
+                    depth = Number(contentsdom.children[contentselect].dataset.depth)
+                    contentsdom.removeChild(contentsdom.children[contentselect])
+                    while (true) {
+                        if (contentsdom.children[contentselect]) {
+                            if (Number(contentsdom.children[contentselect].dataset.depth) > depth) {
+                                contentsdom.removeChild(contentsdom.children[contentselect])
+                            } else {
+                                break
+                            }
+                        } else {
+                            break
+                        }
+                    }
+                }
+            }
+
+
+
+        })
+        document.getElementById("output").addEventListener("click",(e)=>{
+            const xhr=new XMLHttpRequest()
+            xhr.open("GET","/summon/docs?name="+encodeURIComponent(name))
+            xhr.send()
+            xhr.onload=()=>{
+                alert("已导出到目录"+xhr.response)
+            }
+        })
+
+
+
+
+
+
+
+
+
+
+        window.addEventListener('beforeunload', function (e) {
+
+            var confirmationMessage = '你确定要离开此页面吗？未保存的更改将会丢失。';
+
+
+            e.returnValue = confirmationMessage; // Gecko, Trident, Chrome 34+
+
+
+            return confirmationMessage; // Gecko, WebKit, Chrome <34
+
+
+        });
+
+    </script>
+
+
+</body>
+
+</html>
